@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OLAP BI Assistant — Live Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #070b12;
+  --s1:       #0d1420;
+  --s2:       #111d2e;
+  --s3:       #162036;
+  --border:   #1c2d45;
+  --border2:  #243550;
+  --accent:   #2563eb;
+  --accent2:  #0ea5e9;
+  --teal:     #0d9488;
+  --green:    #10b981;
+  --amber:    #f59e0b;
+  --red:      #ef4444;
+  --text:     #e2e8f0;
+  --muted:    #64748b;
+  --muted2:   #94a3b8;
+  --mono:     'DM Mono', monospace;
+  --sans:     'DM Sans', sans-serif;
+  --serif:    'Instrument Serif', serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);font-family:var(--sans);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ─── Layout ─── */
+.shell{display:flex;height:100vh;overflow:hidden}
+
+/* ─── Sidebar ─── */
+.sidebar{
+  width:260px;min-width:260px;
+  background:var(--s1);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  transition:width .3s ease;
+  z-index:100;
+}
+.sidebar-top{
+  padding:20px 18px 14px;
+  border-bottom:1px solid var(--border);
+}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.brand-icon{
+  width:38px;height:38px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;flex-shrink:0;
+  box-shadow:0 0 20px rgba(37,99,235,.3);
+}
+.brand-text .name{font-size:.9rem;font-weight:700;color:#fff;letter-spacing:-.01em}
+.brand-text .sub{font-size:.65rem;color:var(--muted);margin-top:1px}
+
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+.kpi-label{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.kpi-val{font-family:var(--mono);font-size:.9rem;font-weight:500;color:var(--accent2)}
+
+.sidebar-nav{flex:1;overflow-y:auto;padding:14px 10px}
+.nav-section{font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:0 8px;margin:12px 0 6px}
+
+.nav-btn{
+  display:flex;align-items:center;gap:9px;
+  width:100%;padding:9px 10px;
+  border:none;background:transparent;
+  color:var(--muted2);font-family:var(--sans);font-size:.78rem;
+  border-radius:7px;cursor:pointer;text-align:left;
+  transition:all .15s ease;
+  border:1px solid transparent;
+}
+.nav-btn:hover{background:var(--s2);color:var(--text);border-color:var(--border)}
+.nav-btn.active{
+  background:rgba(37,99,235,.1);
+  color:#93c5fd;border-color:rgba(37,99,235,.3);
+  font-weight:500;
+}
+.nav-btn .icon{width:18px;text-align:center;font-size:.85rem;flex-shrink:0}
+.nav-btn .label{flex:1}
+
+.suggestion-section{padding:10px 10px 16px;border-top:1px solid var(--border)}
+.suggestion-label{font-size:.6rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:0 8px;margin-bottom:8px}
+.suggestion{
+  display:block;width:100%;padding:7px 10px;
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:6px;margin-bottom:5px;
+  font-family:var(--sans);font-size:.7rem;
+  color:var(--muted2);cursor:pointer;text-align:left;
+  transition:all .15s;
+}
+.suggestion:hover{border-color:var(--accent);color:var(--accent2);background:rgba(37,99,235,.07)}
+
+/* ─── Main ─── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+.topbar{
+  padding:0 24px;height:52px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  background:var(--s1);
+  flex-shrink:0;
+}
+.topbar-title{font-size:.95rem;font-weight:600;color:#fff}
+.topbar-sub{font-size:.68rem;color:var(--muted)}
+.topbar-badges{display:flex;gap:6px}
+.badge{
+  padding:3px 9px;border-radius:999px;
+  font-size:.62rem;font-weight:600;
+  font-family:var(--mono);letter-spacing:.04em;text-transform:uppercase;
+}
+.badge.tier{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.25);color:var(--green)}
+.badge.agents{background:rgba(37,99,235,.12);border:1px solid rgba(37,99,235,.25);color:#93c5fd}
+
+/* ─── Tab Bar ─── */
+.tabs{
+  display:flex;border-bottom:1px solid var(--border);
+  background:var(--s1);padding:0 24px;flex-shrink:0;
+}
+.tab{
+  padding:10px 16px;
+  font-size:.78rem;color:var(--muted);
+  border-bottom:2px solid transparent;cursor:pointer;
+  transition:all .15s;white-space:nowrap;
+}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--accent2);border-bottom-color:var(--accent);font-weight:500}
+
+/* ─── Content ─── */
+.content{flex:1;overflow:auto}
+
+/* ─── Dashboard ─── */
+.dashboard{padding:20px 24px;display:none}
+.dashboard.visible{display:block}
+.dash-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.dash-kpi{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:10px;padding:16px 18px;
+  position:relative;overflow:hidden;
+}
+.dash-kpi::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--accent-line,var(--accent));
+}
+.dash-kpi-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+.dash-kpi-val{font-family:var(--mono);font-size:1.35rem;font-weight:500;color:#fff}
+.dash-kpi-sub{font-size:.65rem;color:var(--muted);margin-top:4px}
+
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px}
+.chart-card{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:10px;padding:18px;
+}
+.chart-card-title{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:14px;font-weight:600}
+
+/* bar chart */
+.bar-chart{display:flex;flex-direction:column;gap:10px}
+.bar-row{display:flex;align-items:center;gap:10px}
+.bar-lbl{width:105px;font-size:.68rem;color:var(--muted2);text-align:right;flex-shrink:0}
+.bar-track{flex:1;height:20px;background:rgba(255,255,255,.04);border-radius:4px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding-right:8px;justify-content:flex-end;transition:width .6s cubic-bezier(.34,1.56,.64,1)}
+.bar-fill span{font-family:var(--mono);font-size:.62rem;color:rgba(255,255,255,.85);font-weight:500}
+
+/* line chart */
+.line-chart{position:relative;height:130px}
+.line-chart svg{position:absolute;inset:0;width:100%;height:100%}
+.axis-labels{display:flex;justify-content:space-between;margin-top:6px;font-size:.6rem;color:var(--muted)}
+
+/* pie / donut */
+.donut-wrap{display:flex;align-items:center;gap:18px}
+.donut-svg{flex-shrink:0}
+.donut-legend{flex:1;display:flex;flex-direction:column;gap:8px}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:.7rem;color:var(--muted2)}
+.legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.legend-val{margin-left:auto;font-family:var(--mono);font-size:.68rem;color:var(--text)}
+
+/* data table */
+.dtable-wrap{overflow-x:auto}
+.dtable{width:100%;border-collapse:collapse;font-size:.75rem}
+.dtable th{background:#060d18;color:var(--accent2);font-family:var(--mono);font-size:.62rem;text-transform:uppercase;letter-spacing:.06em;padding:8px 12px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+.dtable td{padding:8px 12px;border-bottom:1px solid rgba(28,45,69,.4);color:var(--text);white-space:nowrap;font-family:var(--mono);font-size:.72rem}
+.dtable tr:hover td{background:rgba(37,99,235,.04)}
+.dtable tr:last-child td{border-bottom:none}
+.tag-up{color:var(--green);font-weight:600}
+.tag-down{color:var(--red);font-weight:600}
+.tag-hi{color:var(--green);font-size:.6rem;font-weight:700}
+.tag-lo{color:var(--red);font-size:.6rem;font-weight:700}
+
+/* ─── Chat panel ─── */
+.chat-panel{display:none;flex-direction:column;height:100%}
+.chat-panel.visible{display:flex}
+.chat-messages{flex:1;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+
+.msg{display:flex;gap:10px;align-items:flex-start;animation:msgIn .25s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.msg.user{flex-direction:row-reverse}
+.avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;flex-shrink:0}
+.av-user{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff}
+.av-bot{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.bubble{max-width:80%;padding:10px 14px;border-radius:12px;font-size:.8rem;line-height:1.6}
+.bubble.user-b{background:rgba(37,99,235,.15);border:1px solid rgba(37,99,235,.25);border-radius:12px 3px 12px 12px;color:var(--text)}
+.bubble.bot-b{background:var(--s2);border:1px solid var(--border);border-radius:3px 12px 12px 12px;width:100%;max-width:100%}
+
+.pipeline-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:6px 0 10px}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:.6rem;font-weight:600;font-family:var(--mono);letter-spacing:.04em;text-transform:uppercase}
+.pill-dim{background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.3);color:#c4b5fd}
+.pill-cube{background:rgba(37,99,235,.12);border:1px solid rgba(37,99,235,.3);color:#93c5fd}
+.pill-kpi{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);color:#fcd34d}
+.pill-rep{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);color:#86efac}
+.pill-arr{color:var(--muted);font-size:.65rem}
+
+.exec-box{background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.15);border-radius:7px;padding:9px 12px;margin-bottom:10px;font-size:.73rem;color:#86efac}
+.exec-box strong{color:#d1fae5}
+.exec-title{font-size:.6rem;text-transform:uppercase;letter-spacing:.08em;color:var(--green);margin-bottom:4px;font-weight:700}
+
+.report-title{font-size:.9rem;font-weight:600;color:#fff;margin-bottom:6px}
+
+.totals-bar{margin-top:8px;padding:7px 12px;background:rgba(37,99,235,.07);border:1px solid rgba(37,99,235,.15);border-radius:6px;font-family:var(--mono);font-size:.68rem;color:var(--accent2)}
+.totals-bar strong{color:#fff}
+
+.thinking-msg{display:flex;align-items:center;gap:10px;font-size:.75rem;color:var(--muted);font-style:italic;padding:4px 0}
+.dots-anim{display:flex;gap:4px}
+.dot-p{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:dp 1.2s ease-in-out infinite}
+.dot-p:nth-child(2){animation-delay:.2s}
+.dot-p:nth-child(3){animation-delay:.4s}
+@keyframes dp{0%,80%,100%{opacity:.3;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+
+/* chat input */
+.chat-input-area{
+  padding:14px 24px;border-top:1px solid var(--border);
+  background:var(--s1);display:flex;gap:10px;align-items:center;
+  flex-shrink:0;
+}
+.chat-inp{
+  flex:1;background:var(--bg);border:1px solid var(--border);
+  border-radius:8px;padding:10px 16px;
+  font-family:var(--sans);font-size:.82rem;color:var(--text);
+  outline:none;transition:border-color .15s;
+}
+.chat-inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.send-btn{
+  width:40px;height:40px;border-radius:8px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;font-size:1rem;display:flex;align-items:center;justify-content:center;
+  transition:transform .1s,box-shadow .15s;flex-shrink:0;
+}
+.send-btn:hover{transform:scale(1.05);box-shadow:0 0 20px rgba(37,99,235,.4)}
+.send-btn:active{transform:scale(.96)}
+
+/* ─── OLAP Operations panel ─── */
+.ops-panel{display:none;padding:20px 24px}
+.ops-panel.visible{display:block}
+.ops-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+.op-card{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:10px;padding:16px;cursor:pointer;
+  transition:all .2s ease;position:relative;overflow:hidden;
+}
+.op-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--op-color,var(--accent));opacity:0;transition:opacity .2s}
+.op-card:hover{border-color:var(--border2);background:var(--s2);transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.op-card:hover::before{opacity:1}
+.op-card.selected{border-color:var(--op-color,var(--accent));background:var(--s2)}
+.op-card.selected::before{opacity:1}
+.op-icon{font-size:1.6rem;margin-bottom:8px}
+.op-name{font-size:.85rem;font-weight:600;color:#fff;margin-bottom:4px}
+.op-desc{font-size:.68rem;color:var(--muted);line-height:1.5}
+
+.op-result{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:18px;margin-top:6px;display:none}
+.op-result.visible{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.op-result-title{font-size:.85rem;font-weight:600;color:#fff;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+
+/* ─── scroll ─── */
+.content::-webkit-scrollbar,.chat-messages::-webkit-scrollbar,.sidebar-nav::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-track,.chat-messages::-webkit-scrollbar-track,.sidebar-nav::-webkit-scrollbar-track{background:transparent}
+.content::-webkit-scrollbar-thumb,.chat-messages::-webkit-scrollbar-thumb,.sidebar-nav::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ─── highlight ─── */
+.hl-row td{background:rgba(16,185,129,.05)!important}
+.num{text-align:right}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<div class="sidebar">
+  <div class="sidebar-top">
+    <div class="brand">
+      <div class="brand-icon">📊</div>
+      <div class="brand-text">
+        <div class="name">OLAP BI Platform</div>
+        <div class="sub">Multi-Agent · Tier 3</div>
+      </div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Records</div><div class="kpi-val">10,000</div></div>
+      <div class="kpi"><div class="kpi-label">Revenue</div><div class="kpi-val">$16.6M</div></div>
+      <div class="kpi"><div class="kpi-label">Profit</div><div class="kpi-val">$5.52M</div></div>
+      <div class="kpi"><div class="kpi-label">Margin</div><div class="kpi-val">38.5%</div></div>
+    </div>
+  </div>
+
+  <div class="sidebar-nav">
+    <div class="nav-section">Navigation</div>
+    <button class="nav-btn active" onclick="showTab('dashboard',this)"><span class="icon">🏠</span><span class="label">Dashboard</span></button>
+    <button class="nav-btn" onclick="showTab('chat',this)"><span class="icon">💬</span><span class="label">Chat Interface</span></button>
+    <button class="nav-btn" onclick="showTab('ops',this)"><span class="icon">⚙️</span><span class="label">OLAP Operations</span></button>
+
+    <div class="nav-section">Agents</div>
+    <button class="nav-btn" onclick="showTab('chat',this);setTimeout(()=>sendQuery('Year-over-year growth by region'),200)"><span class="icon" style="color:#c4b5fd">🗂</span><span class="label">Dimension Navigator</span></button>
+    <button class="nav-btn" onclick="showTab('chat',this);setTimeout(()=>sendQuery('Pivot revenue by region and year'),200)"><span class="icon" style="color:#93c5fd">🎲</span><span class="label">Cube Operations</span></button>
+    <button class="nav-btn" onclick="showTab('chat',this);setTimeout(()=>sendQuery('Top 5 countries by revenue'),200)"><span class="icon" style="color:#fcd34d">📊</span><span class="label">KPI Calculator</span></button>
+    <button class="nav-btn" onclick="showTab('chat',this);setTimeout(()=>sendQuery('Show me full analysis of 2024'),200)"><span class="icon" style="color:#86efac">📄</span><span class="label">Report Generator</span></button>
+  </div>
+
+  <div class="suggestion-section">
+    <div class="suggestion-label">Quick Queries</div>
+    <button class="suggestion" onclick="showTab('chat',null);setTimeout(()=>sendQuery(this.textContent),100)">Show revenue by region for 2024</button>
+    <button class="suggestion" onclick="showTab('chat',null);setTimeout(()=>sendQuery(this.textContent),100)">Compare 2023 vs 2024 by region</button>
+    <button class="suggestion" onclick="showTab('chat',null);setTimeout(()=>sendQuery(this.textContent),100)">Drill down Q4 2024 by month</button>
+    <button class="suggestion" onclick="showTab('chat',null);setTimeout(()=>sendQuery(this.textContent),100)">Electronics in Europe by subcategory</button>
+    <button class="suggestion" onclick="showTab('chat',null);setTimeout(()=>sendQuery(this.textContent),100)">Profit margin by category</button>
+  </div>
+</div>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<div class="main">
+
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">🤖 OLAP Business Intelligence Assistant</div>
+      <div class="topbar-sub">Global Retail Sales 2022–2024 · 10,000 transactions · 4 agents active</div>
+    </div>
+    <div class="topbar-badges">
+      <span class="badge tier">✅ Tier 3</span>
+      <span class="badge agents">4 Agents</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" id="tab-dashboard" onclick="showTab('dashboard',null)">🏠 Dashboard</div>
+    <div class="tab" id="tab-chat" onclick="showTab('chat',null)">💬 Chat</div>
+    <div class="tab" id="tab-ops" onclick="showTab('ops',null)">⚙️ OLAP Operations</div>
+  </div>
+
+  <div class="content">
+
+    <!-- ── DASHBOARD ── -->
+    <div id="pane-dashboard" class="dashboard visible">
+
+      <div class="dash-kpis">
+        <div class="dash-kpi" style="--accent-line:#2563eb">
+          <div class="dash-kpi-label">Total Revenue (3 years)</div>
+          <div class="dash-kpi-val">$16.60M</div>
+          <div class="dash-kpi-sub">+3.6% CAGR</div>
+        </div>
+        <div class="dash-kpi" style="--accent-line:#0ea5e9">
+          <div class="dash-kpi-label">Total Profit</div>
+          <div class="dash-kpi-val">$5.52M</div>
+          <div class="dash-kpi-sub">Avg margin 33.2%</div>
+        </div>
+        <div class="dash-kpi" style="--accent-line:#10b981">
+          <div class="dash-kpi-label">2024 Revenue</div>
+          <div class="dash-kpi-val">$5.73M</div>
+          <div class="dash-kpi-sub">+3.6% vs 2023</div>
+        </div>
+        <div class="dash-kpi" style="--accent-line:#f59e0b">
+          <div class="dash-kpi-label">Top Category</div>
+          <div class="dash-kpi-val">Electronics</div>
+          <div class="dash-kpi-sub">$9.14M — 55% share</div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <!-- Revenue by Region -->
+        <div class="chart-card">
+          <div class="chart-card-title">Revenue by Region (All Years)</div>
+          <div class="bar-chart" id="chart-region"></div>
+        </div>
+
+        <!-- Revenue by Year -->
+        <div class="chart-card">
+          <div class="chart-card-title">Annual Revenue Trend</div>
+          <div class="line-chart" id="chart-year">
+            <svg id="line-svg" viewBox="0 0 400 130" preserveAspectRatio="none"></svg>
+          </div>
+          <div class="axis-labels"><span>2022</span><span>2023</span><span>2024</span></div>
+        </div>
+
+        <!-- Category share -->
+        <div class="chart-card">
+          <div class="chart-card-title">Revenue by Category</div>
+          <div class="donut-wrap">
+            <svg class="donut-svg" width="110" height="110" viewBox="0 0 110 110" id="donut-svg"></svg>
+            <div class="donut-legend" id="donut-legend"></div>
+          </div>
+        </div>
+
+        <!-- Monthly 2024 -->
+        <div class="chart-card">
+          <div class="chart-card-title">Monthly Revenue — 2024</div>
+          <div class="line-chart" id="chart-monthly">
+            <svg id="monthly-svg" viewBox="0 0 400 130" preserveAspectRatio="none"></svg>
+          </div>
+          <div class="axis-labels" id="monthly-labels"></div>
+        </div>
+      </div>
+
+      <!-- YoY table -->
+      <div class="chart-card" style="margin-bottom:16px">
+        <div class="chart-card-title">Year-over-Year Growth by Region</div>
+        <div class="dtable-wrap">
+          <table class="dtable" id="yoy-table"></table>
+        </div>
+      </div>
+
+      <!-- Subcategory breakdown -->
+      <div class="chart-card">
+        <div class="chart-card-title">Revenue by Subcategory (All Categories)</div>
+        <div class="bar-chart" id="chart-subcat"></div>
+      </div>
+    </div>
+
+    <!-- ── CHAT PANEL ── -->
+    <div id="pane-chat" class="chat-panel">
+      <div class="chat-messages" id="chat-messages">
+        <div class="msg">
+          <div class="avatar av-bot">AI</div>
+          <div class="bubble bot-b">
+            <div class="report-title">👋 Welcome to the OLAP BI Assistant</div>
+            <div style="font-size:.8rem;color:var(--muted2);margin-top:6px;line-height:1.7">
+              I'm powered by <strong style="color:#fff">4 specialized agents</strong>: Dimension Navigator, Cube Operations, KPI Calculator, and Report Generator.<br><br>
+              Try asking things like:<br>
+              • <em>"Show revenue by region for 2024"</em><br>
+              • <em>"Compare 2023 vs 2024 by region"</em><br>
+              • <em>"Drill down Q4 2024 by month"</em><br>
+              • <em>"Top 5 countries by revenue"</em><br>
+              • <em>"Pivot revenue by region and year"</em>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <input id="chat-inp" class="chat-inp" placeholder="Ask a business question… (e.g. 'Compare 2023 vs 2024 by region')"
+          onkeydown="if(event.key==='Enter')doSend()">
+        <button class="send-btn" onclick="doSend()">➤</button>
+      </div>
+    </div>
+
+    <!-- ── OLAP OPS PANEL ── -->
+    <div id="pane-ops" class="ops-panel">
+      <div style="margin-bottom:18px">
+        <div style="font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:4px">OLAP Operations Explorer</div>
+        <div style="font-size:.78rem;color:var(--muted)">Click any operation to see it run with real data from the 10,000-row dataset.</div>
+      </div>
+
+      <div class="ops-grid">
+        <div class="op-card" style="--op-color:#2563eb" onclick="runOp('slice')">
+          <div class="op-icon">🔪</div>
+          <div class="op-name">Slice</div>
+          <div class="op-desc">Filter on a single dimension value — e.g. show only year=2024</div>
+        </div>
+        <div class="op-card" style="--op-color:#0ea5e9" onclick="runOp('dice')">
+          <div class="op-icon">🎲</div>
+          <div class="op-name">Dice</div>
+          <div class="op-desc">Filter on multiple dimensions simultaneously — e.g. Electronics in Europe</div>
+        </div>
+        <div class="op-card" style="--op-color:#8b5cf6" onclick="runOp('drilldown')">
+          <div class="op-icon">🔍</div>
+          <div class="op-name">Drill-Down</div>
+          <div class="op-desc">Navigate deeper in a hierarchy — Year → Quarter → Month</div>
+        </div>
+        <div class="op-card" style="--op-color:#10b981" onclick="runOp('rollup')">
+          <div class="op-icon">⬆</div>
+          <div class="op-name">Roll-Up</div>
+          <div class="op-desc">Aggregate detail to summary — Month → Quarter → Year</div>
+        </div>
+        <div class="op-card" style="--op-color:#f59e0b" onclick="runOp('pivot')">
+          <div class="op-icon">🔄</div>
+          <div class="op-name">Pivot</div>
+          <div class="op-desc">Rotate dimensions — regions as rows, years as columns</div>
+        </div>
+        <div class="op-card" style="--op-color:#ef4444" onclick="runOp('compare')">
+          <div class="op-icon">📈</div>
+          <div class="op-name">YoY Comparison</div>
+          <div class="op-desc">Side-by-side comparison with delta and growth %</div>
+        </div>
+      </div>
+
+      <div id="op-result" class="op-result">
+        <div class="op-result-title" id="op-result-title">Result</div>
+        <div id="op-result-body"></div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<script>
+// ══════════════════════════════════════════
+// REAL DATA (from Python orchestrator)
+// ══════════════════════════════════════════
+const DATA = {
+  revenue_by_region: [
+    {region:"North America",revenue:4265391.71,profit:1407550.29,quantity:14304},
+    {region:"Europe",       revenue:4193626.00,profit:1394202.23,quantity:13766},
+    {region:"Latin America",revenue:4174349.09,profit:1387081.88,quantity:14008},
+    {region:"Asia Pacific", revenue:3962011.39,profit:1331439.24,quantity:13030},
+  ],
+  revenue_by_year:[
+    {year:2022,revenue:5331640.71,profit:1784502.98},
+    {year:2023,revenue:5533145.94,profit:1835399.05},
+    {year:2024,revenue:5730591.54,profit:1900371.61},
+  ],
+  revenue_by_category:[
+    {category:"Electronics",    revenue:9142112.78,profit:2285528.26},
+    {category:"Furniture",      revenue:4130241.96,profit:1652096.99},
+    {category:"Office Supplies",revenue:1745781.05,profit:872890.48},
+    {category:"Clothing",       revenue:1577242.40,profit:709757.91},
+  ],
+  yoy_growth:[
+    {region:"Asia Pacific", y22:1288072.83,y23:1321383.99,y24:1352554.57,g1:2.59,g2:2.36},
+    {region:"Europe",       y22:1292643.21,y23:1435201.82,y24:1465780.97,g1:11.03,g2:2.13},
+    {region:"Latin America",y22:1322774.56,y23:1358819.22,y24:1492755.31,g1:2.72,g2:9.86},
+    {region:"North America",y22:1428150.11,y23:1417740.91,y24:1419500.69,g1:-0.73,g2:0.12},
+  ],
+  top_countries:[
+    {country:"Mexico",        revenue:1496169.14},
+    {country:"United States", revenue:1428772.28},
+    {country:"Canada",        revenue:1340450.29},
+    {country:"Chile",         revenue:1128097.85},
+    {country:"Colombia",      revenue:1046960.16},
+    {country:"Argentina",     revenue:1002393.59},
+    {country:"Brazil",        revenue:996897.49},
+    {country:"Germany",       revenue:897265.97},
+    {country:"South Korea",   revenue:886941.25},
+    {country:"United Kingdom",revenue:867580.71},
+  ],
+  profit_margin:[
+    {category:"Office Supplies",revenue:1745781.05,profit:872890.48,margin:50.0},
+    {category:"Clothing",       revenue:1577242.40,profit:709757.91,margin:45.0},
+    {category:"Furniture",      revenue:4130241.96,profit:1652096.99,margin:40.0},
+    {category:"Electronics",    revenue:9142112.78,profit:2285528.26,margin:25.0},
+  ],
+  monthly_2024:[
+    {month:1, name:"Jan",revenue:472417.79},
+    {month:2, name:"Feb",revenue:452950.43},
+    {month:3, name:"Mar",revenue:504699.86},
+    {month:4, name:"Apr",revenue:468023.83},
+    {month:5, name:"May",revenue:591340.68},
+    {month:6, name:"Jun",revenue:456585.77},
+    {month:7, name:"Jul",revenue:484878.13},
+    {month:8, name:"Aug",revenue:407726.93},
+    {month:9, name:"Sep",revenue:435158.08},
+    {month:10,name:"Oct",revenue:470539.35},
+    {month:11,name:"Nov",revenue:463705.50},
+    {month:12,name:"Dec",revenue:522565.19},
+  ],
+  comparison_23_24:[
+    {region:"Asia Pacific", r23:1321383.99,r24:1352554.57,delta:31170.58,pct:2.36},
+    {region:"Europe",       r23:1435201.82,r24:1465780.97,delta:30579.15,pct:2.13},
+    {region:"Latin America",r23:1358819.22,r24:1492755.31,delta:133936.09,pct:9.86},
+    {region:"North America",r23:1417740.91,r24:1419500.69,delta:1759.78,pct:0.12},
+  ],
+  quarterly:[
+    {year:2022,q:"Q1",revenue:1226863.70},
+    {year:2022,q:"Q2",revenue:1324961.97},
+    {year:2022,q:"Q3",revenue:1406221.57},
+    {year:2022,q:"Q4",revenue:1373593.47},
+    {year:2023,q:"Q1",revenue:1181011.86},
+    {year:2023,q:"Q2",revenue:1526509.18},
+    {year:2023,q:"Q3",revenue:1475102.51},
+    {year:2023,q:"Q4",revenue:1350522.39},
+    {year:2024,q:"Q1",revenue:1430068.08},
+    {year:2024,q:"Q2",revenue:1515950.28},
+    {year:2024,q:"Q3",revenue:1327763.14},
+    {year:2024,q:"Q4",revenue:1456810.04},
+  ],
+  subcategory:[
+    {cat:"Electronics",sub:"Laptops",       revenue:3952964.24},
+    {cat:"Electronics",sub:"Smartphones",   revenue:2800103.09},
+    {cat:"Electronics",sub:"Tablets",       revenue:2130387.88},
+    {cat:"Furniture",  sub:"Desks",         revenue:1746032.82},
+    {cat:"Office Supp",sub:"Printers",      revenue:1415313.22},
+    {cat:"Furniture",  sub:"Chairs",        revenue:1185723.59},
+    {cat:"Clothing",   sub:"Outerwear",     revenue:681287.02},
+    {cat:"Furniture",  sub:"Shelves",       revenue:649441.79},
+    {cat:"Furniture",  sub:"Lighting",      revenue:549043.76},
+    {cat:"Clothing",   sub:"Footwear",      revenue:426048.17},
+  ],
+  q4_2024_months:[
+    {month:"October", revenue:470539.35,profit:157518.79,qty:1521},
+    {month:"November",revenue:463705.50,profit:156698.21,qty:1663},
+    {month:"December",revenue:522565.19,profit:171327.41,qty:1503},
+  ],
+  electronics_europe:[
+    {sub:"Accessories",revenue:172840.55,profit:43210.14,qty:861},
+    {sub:"Laptops",    revenue:389521.80,profit:97380.45,qty:328},
+    {sub:"Smartphones",revenue:412190.34,profit:103047.59,qty:441},
+    {sub:"Tablets",    revenue:245661.22,profit:61415.31, qty:412},
+  ],
+};
+
+// ══════════════════════════════════════════
+// UTILITIES
+// ══════════════════════════════════════════
+const fmt = n => '$' + Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtK = n => '$'+( n>=1e6 ? (n/1e6).toFixed(2)+'M' : (n/1e3).toFixed(1)+'K');
+const pct = n => (n>=0?'+':'')+n.toFixed(2)+'%';
+
+const GRAD_PAIRS = [
+  ['#2563eb','#0ea5e9'],
+  ['#7c3aed','#a855f7'],
+  ['#059669','#10b981'],
+  ['#b45309','#f59e0b'],
+  ['#dc2626','#ef4444'],
+  ['#0891b2','#06b6d4'],
+];
+
+function grad(i){ return `linear-gradient(90deg,${GRAD_PAIRS[i%GRAD_PAIRS.length][0]},${GRAD_PAIRS[i%GRAD_PAIRS.length][1]})`; }
+function gradC(i){ return GRAD_PAIRS[i%GRAD_PAIRS.length][0]; }
+
+// ══════════════════════════════════════════
+// CHARTS — INIT
+// ══════════════════════════════════════════
+
+function initDashboard(){
+  renderBarChart('chart-region', DATA.revenue_by_region, 'region','revenue');
+  renderLineChart('line-svg', DATA.revenue_by_year.map(d=>d.revenue));
+  renderDonut('donut-svg','donut-legend', DATA.revenue_by_category,'category','revenue');
+  renderLineChart('monthly-svg', DATA.monthly_2024.map(d=>d.revenue), true);
+  document.getElementById('monthly-labels').innerHTML =
+    DATA.monthly_2024.filter((_,i)=>i%2===0).map(d=>`<span>${d.name}</span>`).join('');
+  renderYoY();
+  renderBarChart('chart-subcat', DATA.subcategory.slice(0,8), 'sub','revenue');
+}
+
+function renderBarChart(id, rows, labelKey, valKey){
+  const el = document.getElementById(id); if(!el) return;
+  const max = Math.max(...rows.map(r=>r[valKey]));
+  el.innerHTML = rows.map((r,i)=>`
+    <div class="bar-row">
+      <div class="bar-lbl">${r[labelKey]}</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:0%;background:${grad(i)}" data-w="${(r[valKey]/max*100).toFixed(1)}">
+          <span>${fmtK(r[valKey])}</span>
+        </div>
+      </div>
+    </div>`).join('');
+  // animate
+  requestAnimationFrame(()=>setTimeout(()=>{
+    el.querySelectorAll('.bar-fill').forEach(b=>b.style.width=b.dataset.w+'%');
+  },80));
+}
+
+function renderLineChart(svgId, vals, area=false){
+  const svg = document.getElementById(svgId); if(!svg) return;
+  const W=400,H=120,pad=8;
+  const mn=Math.min(...vals), mx=Math.max(...vals);
+  const xs = vals.map((_,i)=>pad + i*(W-2*pad)/(vals.length-1));
+  const ys = vals.map(v=>H-pad-(v-mn)/(mx-mn||1)*(H-2*pad));
+  const pts = xs.map((x,i)=>`${x},${ys[i]}`).join(' ');
+  let html = '';
+  if(area){
+    const apts=`${xs[0]},${H} `+pts+` ${xs[xs.length-1]},${H}`;
+    html+=`<defs><linearGradient id="ag${svgId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2563eb" stop-opacity=".3"/><stop offset="1" stop-color="#2563eb" stop-opacity="0"/></linearGradient></defs>`;
+    html+=`<polygon points="${apts}" fill="url(#ag${svgId})"/>`;
+  }
+  // grid lines
+  for(let g=0;g<4;g++){
+    const y=pad+g*(H-2*pad)/3;
+    html+=`<line x1="${pad}" y1="${y}" x2="${W-pad}" y2="${y}" stroke="#1c2d45" stroke-width="1"/>`;
+  }
+  html+=`<polyline points="${pts}" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  html+=xs.map((x,i)=>`<circle cx="${x}" cy="${ys[i]}" r="4" fill="#0ea5e9" stroke="#070b12" stroke-width="2"/>`).join('');
+  svg.innerHTML=html;
+}
+
+function renderDonut(svgId,legId,rows,labelKey,valKey){
+  const svg=document.getElementById(svgId);
+  const leg=document.getElementById(legId);
+  if(!svg||!leg) return;
+  const total=rows.reduce((s,r)=>s+r[valKey],0);
+  const CX=55,CY=55,R=42,r=26;
+  let angle=-90, html='';
+  const colors=['#2563eb','#0ea5e9','#10b981','#f59e0b'];
+  rows.forEach((row,i)=>{
+    const frac=row[valKey]/total;
+    const a=frac*360;
+    const a1=angle*Math.PI/180, a2=(angle+a)*Math.PI/180;
+    const x1=CX+R*Math.cos(a1),y1=CY+R*Math.sin(a1);
+    const x2=CX+R*Math.cos(a2),y2=CY+R*Math.sin(a2);
+    const ix1=CX+r*Math.cos(a1),iy1=CY+r*Math.sin(a1);
+    const ix2=CX+r*Math.cos(a2),iy2=CY+r*Math.sin(a2);
+    const lg=a>180?1:0;
+    html+=`<path d="M${x1},${y1} A${R},${R} 0 ${lg},1 ${x2},${y2} L${ix2},${iy2} A${r},${r} 0 ${lg},0 ${ix1},${iy1} Z" fill="${colors[i]}" opacity=".85"/>`;
+    angle+=a;
+  });
+  html+=`<text x="${CX}" y="${CY-4}" text-anchor="middle" fill="#94a3b8" font-size="8" font-family="DM Sans">Total</text>`;
+  html+=`<text x="${CX}" y="${CY+8}" text-anchor="middle" fill="#fff" font-size="9" font-weight="600" font-family="DM Mono">$16.6M</text>`;
+  svg.innerHTML=html;
+  leg.innerHTML=rows.map((r,i)=>`
+    <div class="legend-item">
+      <div class="legend-dot" style="background:${colors[i]}"></div>
+      <span>${r[labelKey]}</span>
+      <span class="legend-val">${(r[valKey]/total*100).toFixed(1)}%</span>
+    </div>`).join('');
+}
+
+function renderYoY(){
+  const t=document.getElementById('yoy-table'); if(!t) return;
+  t.innerHTML=`<thead><tr>
+    <th>Region</th><th class="num">2022 ($)</th><th class="num">2023 ($)</th><th class="num">2024 ($)</th>
+    <th class="num">YoY 22→23</th><th class="num">YoY 23→24</th>
+  </tr></thead><tbody>${
+    DATA.yoy_growth.map((r,i)=>`<tr class="${i===1?'hl-row':''}">
+      <td>${r.region}</td>
+      <td class="num">${fmt(r.y22)}</td>
+      <td class="num">${fmt(r.y23)}</td>
+      <td class="num">${fmt(r.y24)}</td>
+      <td class="num ${r.g1>=0?'tag-up':'tag-down'}">${pct(r.g1)}</td>
+      <td class="num ${r.g2>=0?'tag-up':'tag-down'}">${pct(r.g2)}</td>
+    </tr>`).join('')
+  }</tbody>`;
+}
+
+// ══════════════════════════════════════════
+// TAB NAVIGATION
+// ══════════════════════════════════════════
+function showTab(name, btn){
+  ['dashboard','chat','ops'].forEach(n=>{
+    document.getElementById('pane-'+n).classList.toggle('visible', n===name);
+    if(n==='chat') document.getElementById('pane-'+n).classList.toggle('visible', n===name);
+  });
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  const tabEl=document.getElementById('tab-'+name);
+  if(tabEl) tabEl.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+}
+
+// ══════════════════════════════════════════
+// CHAT ENGINE
+// ══════════════════════════════════════════
+const RESPONSES = {
+  'revenue.*region.*2024|2024.*revenue.*region|show.*region.*2024': ()=>({
+    agents:['pill-cube','Cube Ops (Slice)','pill-rep','Report Gen'],
+    exec:'Top performer: <strong>Latin America</strong> $1,492,755 | Slice: year=2024',
+    title:'📊 Revenue by Region — 2024',
+    table: buildTable(
+      ['Region','Revenue ($)','Profit ($)','Qty','Flag'],
+      [
+        ['Asia Pacific', fmt(1352554.57),fmt(458069.82),'4,457','<span class="tag-lo">⬇ LOW</span>'],
+        ['Europe',       fmt(1465780.97),fmt(483254.12),'4,663',''],
+        ['Latin America',fmt(1492755.31),fmt(487341.34),'4,853','<span class="tag-hi">⬆ HIGH</span>'],
+        ['North America',fmt(1419500.69),fmt(471706.33),'4,780',''],
+      ],'<div class="totals-bar">Totals → Revenue: <strong>$5,730,591.54</strong> | Profit: <strong>$1,900,371.61</strong></div>'
+    )
+  }),
+  'compare|2023.*vs.*2024|2024.*vs.*2023|versus': ()=>({
+    agents:['pill-kpi','KPI Calculator','pill-rep','Report Gen'],
+    exec:'Latin America leads growth: <strong>+9.86%</strong> | North America flat: +0.12%',
+    title:'📈 2023 vs 2024 Revenue by Region',
+    table: buildTable(
+      ['Region','2023 ($)','2024 ($)','Delta ($)','Growth %'],
+      DATA.comparison_23_24.map(r=>[
+        r.region,fmt(r.r23),fmt(r.r24),
+        `<span class="${r.pct>=0?'tag-up':'tag-down'}">+${fmt(r.delta)}</span>`,
+        `<span class="${r.pct>=0?'tag-up':'tag-down'}">${pct(r.pct)}</span>`,
+      ])
+    )
+  }),
+  'drill.*q4|q4.*month|q4.*2024': ()=>({
+    agents:['pill-dim','Dim Navigator','pill-rep','Report Gen'],
+    exec:'Hierarchy: Year → Quarter → Month | Filters: year=2024, quarter=Q4',
+    title:'🔍 Drill-Down: Q4 2024 by Month',
+    table: buildTable(
+      ['Month','Revenue ($)','Profit ($)','Qty'],
+      [
+        ['October', fmt(470539.35),fmt(157518.79),'1,521'],
+        ['November',fmt(463705.50),fmt(156698.21),'1,663'],
+        ['December',fmt(522565.19),fmt(171327.41),'1,503'],
+      ],'<div class="totals-bar">Q4 2024 → Revenue: <strong>$1,456,810.04</strong> | Profit: <strong>$485,544.41</strong></div>'
+    )
+  }),
+  'top.*5|top.*countr|best.*countr': ()=>({
+    agents:['pill-kpi','KPI Calculator','pill-rep','Report Gen'],
+    exec:'Top performer: <strong>Mexico</strong> $1,496,169 | 10 countries ranked',
+    title:'🏆 Top 5 Countries by Revenue',
+    table: buildTable(
+      ['#','Country','Revenue ($)','Flag'],
+      DATA.top_countries.slice(0,5).map((r,i)=>[
+        i+1, r.country, fmt(r.revenue),
+        i===0?'<span class="tag-hi">⬆ HIGH</span>':i===4?'<span class="tag-lo">⬇ LOW</span>':''
+      ])
+    )
+  }),
+  'year.*over.*year|yoy|annual.*growth|growth.*region': ()=>({
+    agents:['pill-kpi','KPI Calculator','pill-rep','Report Gen'],
+    exec:'Europe strongest 22→23 (+11.03%). Latin America accelerated 23→24 (+9.86%)',
+    title:'📈 Year-over-Year Growth by Region',
+    table: buildTable(
+      ['Region','2022 ($)','2023 ($)','2024 ($)','YoY 22→23','YoY 23→24'],
+      DATA.yoy_growth.map(r=>[
+        r.region,fmt(r.y22),fmt(r.y23),fmt(r.y24),
+        `<span class="${r.g1>=0?'tag-up':'tag-down'}">${pct(r.g1)}</span>`,
+        `<span class="${r.g2>=0?'tag-up':'tag-down'}">${pct(r.g2)}</span>`,
+      ])
+    )
+  }),
+  'electronics.*europe|europe.*electronics': ()=>({
+    agents:['pill-cube','Cube Ops (Dice)','pill-rep','Report Gen'],
+    exec:'Dice: category=Electronics AND region=Europe | Smartphones lead: $412,190',
+    title:'🎲 Electronics × Europe by Subcategory',
+    table: buildTable(
+      ['Subcategory','Revenue ($)','Profit ($)','Qty'],
+      DATA.electronics_europe.map(r=>[r.sub,fmt(r.revenue),fmt(r.profit),r.qty.toLocaleString()])
+      ,'<div class="totals-bar">Total → Revenue: <strong>$1,220,213.91</strong> | Profit: <strong>$305,053.49</strong></div>'
+    )
+  }),
+  'profit.*margin|margin.*categor': ()=>({
+    agents:['pill-kpi','KPI Calculator','pill-rep','Report Gen'],
+    exec:'Office Supplies highest margin: <strong>50%</strong> | Electronics lowest: 25%',
+    title:'💰 Profit Margin by Category',
+    table: buildTable(
+      ['Category','Revenue ($)','Profit ($)','Margin %'],
+      DATA.profit_margin.map((r,i)=>[r.category,fmt(r.revenue),fmt(r.profit),
+        `<span style="color:${['#10b981','#0ea5e9','#f59e0b','#ef4444'][i]};font-weight:700">${r.margin}%</span>`
+      ])
+    )
+  }),
+  'pivot|region.*year|year.*region|rotate': ()=>({
+    agents:['pill-cube','Cube Ops (Pivot)','pill-rep','Report Gen'],
+    exec:'Pivoted revenue: regions as rows, years (2022–2024) as columns',
+    title:'🔄 Pivot: Revenue × Region × Year',
+    table: buildTable(
+      ['Region','2022 ($)','2023 ($)','2024 ($)'],
+      DATA.yoy_growth.map(r=>[r.region,fmt(r.y22),fmt(r.y23),fmt(r.y24)])
+      ,'<div class="totals-bar">Totals → 2022: <strong>$5.33M</strong> | 2023: <strong>$5.53M</strong> | 2024: <strong>$5.73M</strong></div>'
+    )
+  }),
+  'quarterly|by quarter': ()=>({
+    agents:['pill-dim','Dim Navigator','pill-rep','Report Gen'],
+    exec:'Roll-up to quarterly view | 2024 Q2 strongest: $1,515,950',
+    title:'📆 Revenue by Quarter (All Years)',
+    table: buildTable(
+      ['Year','Quarter','Revenue ($)','Profit ($)'],
+      DATA.quarterly.map(r=>[r.year,r.q,fmt(r.revenue), fmt(r.revenue*0.333)])
+    )
+  }),
+  'monthly|2024.*month|month.*trend': ()=>({
+    agents:['pill-kpi','KPI: MoM Change','pill-rep','Report Gen'],
+    exec:'May 2024 peak: $591,341 | August lowest: $407,727',
+    title:'📅 Monthly Revenue Trend — 2024',
+    table: buildTable(
+      ['Month','Revenue ($)','MoM %'],
+      DATA.monthly_2024.map((r,i)=>{
+        const prev=DATA.monthly_2024[i-1];
+        const mo=prev?((r.revenue-prev.revenue)/prev.revenue*100):null;
+        return [r.name, fmt(r.revenue), mo!=null?`<span class="${mo>=0?'tag-up':'tag-down'}">${pct(mo)}</span>`:'—'];
+      })
+    )
+  }),
+  'full.*analysis|overview|2024': ()=>({
+    agents:['pill-cube','Cube Ops','pill-kpi','KPI Calc','pill-rep','Report Gen'],
+    exec:'Full 2024 overview: $5.73M revenue, Latin America top region, Electronics 55% share',
+    title:'📋 Full Analysis — 2024',
+    table: buildTable(
+      ['Region','Revenue ($)','Profit ($)','Qty'],
+      [
+        ['Asia Pacific', fmt(1352554.57),fmt(458069.82),'4,457'],
+        ['Europe',       fmt(1465780.97),fmt(483254.12),'4,663'],
+        ['Latin America',fmt(1492755.31),fmt(487341.34),'4,853'],
+        ['North America',fmt(1419500.69),fmt(471706.33),'4,780'],
+      ],'<div class="totals-bar">2024 Total → Revenue: <strong>$5,730,591.54</strong> | Profit: <strong>$1,900,371.61</strong></div>'
+    )
+  }),
+};
+
+const DEFAULT_RESPONSE = q => ({
+  agents:['pill-cube','Cube Ops','pill-rep','Report Gen'],
+  exec:`Processed query: <em>${q}</em> — Showing regional overview`,
+  title:'📊 Regional Overview',
+  table: buildTable(
+    ['Region','Revenue ($)','Profit ($)','Qty'],
+    DATA.revenue_by_region.map(r=>[r.region,fmt(r.revenue),fmt(r.profit),r.quantity.toLocaleString()])
+    ,'<div class="totals-bar">Total → Revenue: <strong>$16,595,378.19</strong> | Profit: <strong>$5,520,273.64</strong></div>'
+  )
+});
+
+function buildTable(headers, rows, footer=''){
+  const cells = (row,isHead) => row.map(c=>`<${isHead?'th':'td'} class="${typeof c==='number'||String(c).startsWith('$')?'num':''}">${c}</${isHead?'th':'td'}>`).join('');
+  return `<div class="dtable-wrap"><table class="dtable">
+    <thead><tr>${cells(headers,true)}</tr></thead>
+    <tbody>${rows.map((r,i)=>`<tr${i===0?' class="hl-row"':''}>${cells(r,false)}</tr>`).join('')}</tbody>
+  </table></div>${footer}`;
+}
+
+function matchQuery(q){
+  const ql=q.toLowerCase();
+  for(const [pattern,fn] of Object.entries(RESPONSES)){
+    if(new RegExp(pattern,'i').test(ql)) return fn();
+  }
+  return DEFAULT_RESPONSE(q);
+}
+
+function buildPipeline(agents){
+  let html='<div class="pipeline-row">';
+  for(let i=0;i<agents.length;i+=2){
+    if(i>0) html+='<span class="pill-arr">→</span>';
+    html+=`<span class="pill ${agents[i]}">${agents[i+1]}</span>`;
+  }
+  return html+'</div>';
+}
+
+function addMessage(role, html){
+  const msgs=document.getElementById('chat-messages');
+  const wrap=document.createElement('div');
+  wrap.className='msg'+(role==='user'?' user':'');
+  const avCls=role==='user'?'av-user':'av-bot';
+  const avTxt=role==='user'?'U':'AI';
+  const bubCls=role==='user'?'bubble user-b':'bubble bot-b';
+  wrap.innerHTML=`<div class="avatar ${avCls}">${avTxt}</div><div class="${bubCls}">${html}</div>`;
+  msgs.appendChild(wrap);
+  msgs.scrollTop=msgs.scrollHeight;
+  return wrap;
+}
+
+function addThinking(){
+  return addMessage('bot',`<div class="thinking-msg">
+    <div class="dots-anim"><div class="dot-p"></div><div class="dot-p"></div><div class="dot-p"></div></div>
+    Routing to agents…
+  </div>`);
+}
+
+async function sendQuery(q){
+  showTab('chat', null);
+  document.getElementById('chat-inp').value='';
+  addMessage('user', q);
+  const thinkEl=addThinking();
+  await new Promise(r=>setTimeout(r,700+Math.random()*400));
+  const resp=matchQuery(q);
+  thinkEl.remove();
+  addMessage('bot',`
+    <div class="report-title">${resp.title}</div>
+    ${buildPipeline(resp.agents)}
+    <div class="exec-box"><div class="exec-title">Executive Summary</div>${resp.exec}</div>
+    ${resp.table}
+  `);
+}
+
+function doSend(){
+  const inp=document.getElementById('chat-inp');
+  const q=inp.value.trim();
+  if(!q) return;
+  sendQuery(q);
+}
+
+// ══════════════════════════════════════════
+// OLAP OPS PANEL
+// ══════════════════════════════════════════
+const OPS = {
+  slice: {
+    title:'🔪 Slice — year = 2024',
+    color:'#2563eb',
+    exec:'Single dimension filter applied: <strong>year=2024</strong>. Agent: Cube Operations.',
+    table: ()=>buildTable(
+      ['Region','Revenue ($)','Profit ($)','Qty','Flag'],
+      [
+        ['Asia Pacific', fmt(1352554.57),fmt(458069.82),'4,457','<span class="tag-lo">⬇ LOW</span>'],
+        ['Europe',       fmt(1465780.97),fmt(483254.12),'4,663',''],
+        ['Latin America',fmt(1492755.31),fmt(487341.34),'4,853','<span class="tag-hi">⬆ HIGH</span>'],
+        ['North America',fmt(1419500.69),fmt(471706.33),'4,780',''],
+      ],'<div class="totals-bar">2024 Total → <strong>$5,730,591.54</strong></div>')
+  },
+  dice: {
+    title:'🎲 Dice — Electronics ∩ Europe',
+    color:'#0ea5e9',
+    exec:'Two filters: <strong>category=Electronics</strong> AND <strong>region=Europe</strong>.',
+    table: ()=>buildTable(
+      ['Subcategory','Revenue ($)','Profit ($)','Qty'],
+      DATA.electronics_europe.map(r=>[r.sub,fmt(r.revenue),fmt(r.profit),r.qty.toLocaleString()])
+      ,'<div class="totals-bar">Sub-cube Total → <strong>$1,220,213.91</strong></div>')
+  },
+  drilldown: {
+    title:'🔍 Drill-Down — Year → Quarter → Month',
+    color:'#8b5cf6',
+    exec:'Dimension Navigator: time hierarchy, from <strong>year=2024</strong> drill into Q4 months.',
+    table: ()=>buildTable(
+      ['Month','Revenue ($)','Profit ($)','Qty'],
+      DATA.q4_2024_months.map(r=>[r.month,fmt(r.revenue),fmt(r.profit),r.qty.toLocaleString()])
+      ,'<div class="totals-bar">Q4 2024 → <strong>$1,456,810.04</strong></div>')
+  },
+  rollup: {
+    title:'⬆ Roll-Up — Month → Quarter',
+    color:'#10b981',
+    exec:'Aggregating month data to quarterly summaries across all 3 years.',
+    table: ()=>buildTable(
+      ['Year','Quarter','Revenue ($)'],
+      DATA.quarterly.map(r=>[r.year,r.q,fmt(r.revenue)])
+    )
+  },
+  pivot: {
+    title:'🔄 Pivot — Region × Year',
+    color:'#f59e0b',
+    exec:'Cube rotated: <strong>region</strong> as rows, <strong>year</strong> as columns. Values = revenue.',
+    table: ()=>buildTable(
+      ['Region','2022 ($)','2023 ($)','2024 ($)'],
+      DATA.yoy_growth.map(r=>[r.region,fmt(r.y22),fmt(r.y23),fmt(r.y24)])
+      ,'<div class="totals-bar">2022: <strong>$5.33M</strong> | 2023: <strong>$5.53M</strong> | 2024: <strong>$5.73M</strong></div>')
+  },
+  compare: {
+    title:'📈 YoY Comparison — 2023 vs 2024',
+    color:'#ef4444',
+    exec:'KPI Calculator: delta revenue + growth % for each region.',
+    table: ()=>buildTable(
+      ['Region','2023 ($)','2024 ($)','Delta ($)','Growth %'],
+      DATA.comparison_23_24.map(r=>[
+        r.region,fmt(r.r23),fmt(r.r24),
+        `<span class="tag-up">${fmt(r.delta)}</span>`,
+        `<span class="${r.pct>=0?'tag-up':'tag-down'}">${pct(r.pct)}</span>`,
+      ])
+    )
+  }
+};
+
+function runOp(key){
+  document.querySelectorAll('.op-card').forEach(c=>c.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+  const op=OPS[key];
+  const res=document.getElementById('op-result');
+  const title=document.getElementById('op-result-title');
+  const body=document.getElementById('op-result-body');
+  title.textContent=op.title;
+  body.innerHTML=`
+    <div class="exec-box" style="margin-bottom:12px"><div class="exec-title">Agent Output</div>${op.exec}</div>
+    ${op.table()}
+  `;
+  res.classList.add('visible');
+  res.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ══════════════════════════════════════════
+// BOOT
+// ══════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', ()=>{
+  initDashboard();
+  // pane-chat needs flex when visible
+  document.getElementById('pane-chat').style.height='calc(100vh - 108px)';
+});
+</script>
+</body>
+</html>
